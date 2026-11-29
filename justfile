@@ -19,14 +19,14 @@ validate:
     @terraform validate
 
 # Plan infrastructure changes
-plan:
-    @just mask-stream terraform plan --input=false
+plan *args:
+    @just mask-stream terraform plan --input=false {{args}}
 
 
 # Apply infrastructure changes
-apply:
+apply *args:
     @just ensure-ansible
-    @just mask-stream terraform apply --input=false
+    @just mask-stream terraform apply --input=false {{args}}
 
 # Destroy infrastructure
 destroy:
