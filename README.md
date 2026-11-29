@@ -70,13 +70,13 @@ To see the available recipes, run: `just -l`.
 
 ```text
 Available recipes:
-    apply           # Apply infrastructure changes
+    apply *args     # Apply infrastructure changes
     check-fmt       # Check Terraform code formatting
     default         # Default recipe
     destroy         # Destroy infrastructure
     fmt             # Format Terraform code
     init            # Initialize Terraform backend
-    plan            # Plan infrastructure changes
+    plan *args      # Plan infrastructure changes
     secrets-decrypt # Decrypt deployment variables, replacing .env
     secrets-edit    # Edit encrypted deployment variables
     tools           # Ensure required tools are available for recipes in this Justfile.
