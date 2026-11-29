@@ -1,0 +1,29 @@
+services:
+  install-designcraft:
+    image: alpine:3.22
+    entrypoint: ["/bin/sh", "/config/install.sh"]
+    environment:
+      APP: designcraft
+      VERSION: "${designcraft_version}"
+      SHA256: "${designcraft_sha256}"
+    volumes:
+      - ./config/install.sh:/config/install.sh:ro
+      - ./data:/data
+    restart: "no"
+
+  craft:
+    image: nginx:1.27-alpine
+    depends_on:
+      install-designcraft:
+        condition: service_completed_successfully
+    ports:
+      - "${port}:80"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./data:/usr/share/nginx/html:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/designcraft/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped

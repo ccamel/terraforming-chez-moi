@@ -17,7 +17,7 @@ But if you enjoy turning black-box appliances into programmable interfaces - wel
 
 <!-- BEGIN_DEPLOYED_OVERVIEW -->
 
-This repository manages **16 self-hosted services** on my Synology NAS.
+This repository manages **17 self-hosted services** on my Synology NAS.
 
 ### Runtime Services
 
@@ -25,6 +25,7 @@ This repository manages **16 self-hosted services** on my Synology NAS.
 | ---------------- | ---------------- | --------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `bobine`         | `bobine`         | `denoland/deno`                         | `denoland/deno:debian-2.6.3`                                                             |
 | `cloudflared`    | `cloudflared`    | `cloudflare/cloudflared`                | `cloudflare/cloudflared:latest`                                                          |
+| `craft`          | `craft`          | `nginx`                                 | `nginx:1.27-alpine`                                                                      |
 | `dockge`         | `dockge`         | `louislam/dockge`                       | `louislam/dockge:1`                                                                      |
 | `home-assistant` | `home-assistant` | `ghcr.io/home-assistant/home-assistant` | `ghcr.io/home-assistant/home-assistant:stable`                                           |
 | `homepage`       | `dockerproxy`    | `ghcr.io/tecnativa/docker-socket-proxy` | `ghcr.io/tecnativa/docker-socket-proxy:v0.4.2`                                           |
@@ -45,7 +46,7 @@ This repository manages **16 self-hosted services** on my Synology NAS.
 - Infrastructure state is managed by `Terraform` via `synology-community/synology` (~> 0.4).
 - Runtime is rendered as Docker Compose stacks and applied remotely over SSH via `Ansible`.
 - Synology-specific state is mostly limited to DSM folders provisioned through Terraform.
-- Runtime technologies currently in play: `adminer`, `cloudflared`, `deno`, `docker-socket-proxy`, `dockge`, `eclipse-mosquitto`, `gluetun`, `home-assistant`, `homepage`, `n8n`, `postgresql`, `satsale`, `transmission-mail`, `zeroclaw-runtime`, `zwave-js-ui`.
+- Runtime technologies currently in play: `adminer`, `cloudflared`, `deno`, `docker-socket-proxy`, `dockge`, `eclipse-mosquitto`, `gluetun`, `home-assistant`, `homepage`, `n8n`, `nginx`, `postgresql`, `satsale`, `transmission-mail`, `zeroclaw-runtime`, `zwave-js-ui`.
 - Shared runtime networks: `docker_net`, `edge`, `infra`.
 <!-- END_DEPLOYED_OVERVIEW -->
 
@@ -129,6 +130,7 @@ These are the image build contexts currently present in the repo:
 | ----------------------------------------------------------------------------- | ----------------------- | ------- |
 | <a name="module_bobine"></a> [bobine](#module_bobine)                         | ./modules/compose_stack | n/a     |
 | <a name="module_cloudflared"></a> [cloudflared](#module_cloudflared)          | ./modules/compose_stack | n/a     |
+| <a name="module_craft"></a> [craft](#module_craft)                            | ./modules/compose_stack | n/a     |
 | <a name="module_dockge"></a> [dockge](#module_dockge)                         | ./modules/compose_stack | n/a     |
 | <a name="module_home_assistant"></a> [home_assistant](#module_home_assistant) | ./modules/compose_stack | n/a     |
 | <a name="module_homepage"></a> [homepage](#module_homepage)                   | ./modules/compose_stack | n/a     |
@@ -147,6 +149,8 @@ These are the image build contexts currently present in the repo:
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | [synology_filestation_folder.bobine_local](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)          | resource |
 | [synology_filestation_folder.cloudflared](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)           | resource |
+| [synology_filestation_folder.craft_config](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)          | resource |
+| [synology_filestation_folder.craft_data](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)            | resource |
 | [synology_filestation_folder.dockge_data](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)           | resource |
 | [synology_filestation_folder.home_assistant_config](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder) | resource |
 | [synology_filestation_folder.homepage_config](https://registry.terraform.io/providers/synology-community/synology/latest/docs/resources/filestation_folder)       | resource |
@@ -167,11 +171,14 @@ These are the image build contexts currently present in the repo:
 | <a name="input_bobine_url"></a> [bobine_url](#input_bobine_url)                                                                            | Browser-visible URL for bobine, without a trailing slash                                 | `string` | n/a                                                                                        |   yes    |
 | <a name="input_cloudflared_image"></a> [cloudflared_image](#input_cloudflared_image)                                                       | Cloudflare Tunnel connector image                                                        | `string` | `"cloudflare/cloudflared:latest"`                                                          |    no    |
 | <a name="input_cloudflared_tunnel_token"></a> [cloudflared_tunnel_token](#input_cloudflared_tunnel_token)                                  | Token for the remotely managed Cloudflare Tunnel                                         | `string` | n/a                                                                                        |   yes    |
+| <a name="input_craft_port"></a> [craft_port](#input_craft_port)                                                                            | LAN port on the Synology host for the Craft web applications                             | `number` | `8767`                                                                                     |    no    |
 | <a name="input_deploy_ssh_host"></a> [deploy_ssh_host](#input_deploy_ssh_host)                                                             | SSH host used by Ansible to apply rendered Compose stacks on the Synology NAS            | `string` | `null`                                                                                     |    no    |
 | <a name="input_deploy_ssh_port"></a> [deploy_ssh_port](#input_deploy_ssh_port)                                                             | SSH port used by Ansible to apply rendered Compose stacks on the Synology NAS            | `number` | `22`                                                                                       |    no    |
 | <a name="input_deploy_ssh_private_key_path"></a> [deploy_ssh_private_key_path](#input_deploy_ssh_private_key_path)                         | Path to the SSH private key used by Ansible to reach the Synology NAS                    | `string` | n/a                                                                                        |   yes    |
 | <a name="input_deploy_ssh_strict_host_key_checking"></a> [deploy_ssh_strict_host_key_checking](#input_deploy_ssh_strict_host_key_checking) | Whether Ansible should enforce SSH host key checking when deploying Compose stacks       | `bool`   | `false`                                                                                    |    no    |
 | <a name="input_deploy_ssh_user"></a> [deploy_ssh_user](#input_deploy_ssh_user)                                                             | SSH user used by Ansible to apply rendered Compose stacks on the Synology NAS            | `string` | `null`                                                                                     |    no    |
+| <a name="input_designcraft_sha256"></a> [designcraft_sha256](#input_designcraft_sha256)                                                    | SHA-256 of the DesignCraft web release archive                                           | `string` | `"8c7359147ee37299e06c3b3a1bac14bdae28abe1f69f6c0a05522358959ddaa9"`                       |    no    |
+| <a name="input_designcraft_version"></a> [designcraft_version](#input_designcraft_version)                                                 | DesignCraft WebAssembly release to install                                               | `string` | `"0.22.0"`                                                                                 |    no    |
 | <a name="input_dockge_url"></a> [dockge_url](#input_dockge_url)                                                                            | Browser-visible URL for Dockge, without a trailing slash                                 | `string` | n/a                                                                                        |   yes    |
 | <a name="input_dsm_host"></a> [dsm_host](#input_dsm_host)                                                                                  | The hostname of my Synology DSM instance                                                 | `string` | n/a                                                                                        |   yes    |
 | <a name="input_dsm_password"></a> [dsm_password](#input_dsm_password)                                                                      | DSM password                                                                             | `string` | n/a                                                                                        |   yes    |
