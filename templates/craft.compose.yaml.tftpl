@@ -23,12 +23,26 @@ services:
       - ./data:/data
     restart: "no"
 
+  install-pdfcraft:
+    image: alpine:3.22
+    entrypoint: ["/bin/sh", "/config/install.sh"]
+    environment:
+      APP: pdfcraft
+      VERSION: "${pdfcraft_version}"
+      SHA256: "${pdfcraft_sha256}"
+    volumes:
+      - ./config/install.sh:/config/install.sh:ro
+      - ./data:/data
+    restart: "no"
+
   craft:
     image: nginx:1.27-alpine
     depends_on:
       install-designcraft:
         condition: service_completed_successfully
       install-vectorcraft:
+        condition: service_completed_successfully
+      install-pdfcraft:
         condition: service_completed_successfully
     ports:
       - "${port}:80"

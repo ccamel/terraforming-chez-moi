@@ -33,6 +33,8 @@ module "craft" {
     designcraft_sha256  = var.designcraft_sha256
     vectorcraft_version = var.vectorcraft_version
     vectorcraft_sha256  = var.vectorcraft_sha256
+    pdfcraft_version    = var.pdfcraft_version
+    pdfcraft_sha256     = var.pdfcraft_sha256
   })
   extra_files = {
     "config/nginx.conf" = {
