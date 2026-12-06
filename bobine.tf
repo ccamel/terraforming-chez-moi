@@ -27,10 +27,6 @@ module "bobine" {
       internal = false
     },
   ]
-  env_file = templatefile("${path.module}/templates/bobine.env.tftpl", {
-    bobine_ed25519_private_key_hex = var.bobine_ed25519_private_key_hex
-    bobine_ed25519_public_key_hex  = var.bobine_ed25519_public_key_hex
-  })
 
   depends_on = [
     synology_filestation_folder.bobine_local,

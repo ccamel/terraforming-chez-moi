@@ -23,7 +23,7 @@ services:
       driver: json-file
 
   bobine:
-    image: denoland/deno:debian-2.6.3
+    image: denoland/deno:debian-2.9.8
     container_name: bobine-bobine
     user: "1000:1000"
     labels:
@@ -31,14 +31,9 @@ services:
       - homepage.name=bobine
       - homepage.icon=deno.png
       - homepage.href=${bobine_url}
-      - homepage.description=Script automation service
+      - homepage.description=Bobine HTTP and WebSocket server
     volumes:
       - ./local:/app/local
-    environment:
-      DATABASE_PATH: ./local/database.db
-      SCRIPTS_PATH: ./local/scripts
-      ED25519_PRIVATE_KEY_HEX: $${BOBINE_ED25519_PRIVATE_KEY_HEX}
-      ED25519_PUBLIC_KEY_HEX: $${BOBINE_ED25519_PUBLIC_KEY_HEX}
     entrypoint:
       - sh
       - -lc
@@ -46,25 +41,14 @@ services:
       - |-
         set -eu
         export DENO_DIR="/app/local/deno-dir"
-        export DENO_INSTALL_ROOT="/app/local/deno-install"
-        export PATH="$$DENO_INSTALL_ROOT/bin:$$PATH"
-        mkdir -p "$$DENO_DIR" "$$DENO_INSTALL_ROOT" /app/local/scripts /tmp/bobine
-        if ! command -v bobine >/dev/null 2>&1; then
-          deno install --root "$$DENO_INSTALL_ROOT" -g -f -A npm:@hazae41/bobine
-        fi
-        printf "DATABASE_PATH=%s\nSCRIPTS_PATH=%s\nED25519_PRIVATE_KEY_HEX=%s\nED25519_PUBLIC_KEY_HEX=%s\n" \
-          "$$DATABASE_PATH" \
-          "$$SCRIPTS_PATH" \
-          "$$ED25519_PRIVATE_KEY_HEX" \
-          "$$ED25519_PUBLIC_KEY_HEX" \
-          > /tmp/bobine/.env
+        mkdir -p "$$DENO_DIR" /app/local/turbine
         cd /app
-        exec bobine serve --env=/tmp/bobine/.env --port=8080 --dev
+        exec deno run -A npm:@hazae41/turbine@0.1.8 serve ./local/turbine --port=8080
     healthcheck:
       test:
         - CMD-SHELL
         - >-
-          deno eval "const socket = await Deno.connect({ hostname: '127.0.0.1', port: 8080 }); socket.close();"
+          deno eval "const response = await fetch('http://127.0.0.1:8080/'); if (!response.ok) Deno.exit(1);"
       interval: 30s
       timeout: 10s
       retries: 5
