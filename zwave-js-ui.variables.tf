@@ -1,7 +1,7 @@
 variable "zwave_js_ui_image" {
   description = "Z-Wave JS UI image"
   type        = string
-  default     = "zwavejs/zwave-js-ui:latest"
+  default     = "zwavejs/zwave-js-ui:11.27.3"
 }
 
 
