@@ -2,7 +2,7 @@
 
 ![terraforming-chez-moi banner](./assets/banner.webp)
 
-> 🪐 Personal Terraform configuration for shaping and managing my home infrastructure - including my Synology DS415+, self-hosted services, and all the weird experiments that come with being a geek at home.
+> 🪐 Personal Terraform configuration for shaping and managing my home infrastructure - including my Synology DS218+, self-hosted services, and all the weird experiments that come with being a geek at home.
 
 [![lint](https://img.shields.io/github/actions/workflow/status/ccamel/terraforming-chez-moi/lint-terraform.yml?branch=main&label=lint%20terraform&style=for-the-badge&logo=github)](https://github.com/ccamel/terraforming-chez-moi/actions/workflows/lint-terraform.yml)
 [![conventional commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-yellow.svg?style=for-the-badge&logo=conventionalcommits)](https://conventionalcommits.org)
