@@ -76,6 +76,7 @@ Available recipes:
     destroy         # Destroy infrastructure
     fmt             # Format Terraform code
     init            # Initialize Terraform backend
+    lint-python     # Lint, compile, and test Python scripts
     plan *args      # Plan infrastructure changes
     secrets-decrypt # Decrypt deployment variables, replacing .env
     secrets-edit    # Edit encrypted deployment variables
