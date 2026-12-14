@@ -26,6 +26,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Install Just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: '1.42.4'
+
       - name: Install Python lint dependencies
         run: |
           python3 -m venv .venv-python
@@ -35,13 +40,4 @@ jobs:
       - name: Lint Python files
         run: |
           . .venv-python/bin/activate
-          ruff check .github/scripts
-          ruff format --check .github/scripts
-
-      - name: Compile Python files
-        run: |
-          . .venv-python/bin/activate
-          python3 -m compileall .github/scripts
-
-      - name: Test dependency updates
-        run: python3 -m unittest discover -s .github/scripts -p test_update_dependencies.py
+          just lint-python

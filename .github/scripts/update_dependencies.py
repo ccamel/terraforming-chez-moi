@@ -118,6 +118,7 @@ def update_zwave(content, release):
     )
     return update_default(content, "zwave_js_ui_image", image)
 
+
 def update_zeroclaw(content, release):
     tag = release["tag_name"]
     if not tag.startswith("v"):
@@ -127,7 +128,11 @@ def update_zeroclaw(content, release):
     suffix = "-ubuntu24.04"
     image = current_default(content, "zeroclaw_image")
     current_tag = image.removeprefix(prefix).removesuffix(suffix)
-    if not image.startswith(prefix) or not image.endswith(suffix) or not current_tag.startswith("v"):
+    if (
+        not image.startswith(prefix)
+        or not image.endswith(suffix)
+        or not current_tag.startswith("v")
+    ):
         raise ValueError(f"Unexpected ZeroClaw image: {image}")
     if version_parts(version) <= version_parts(current_tag[1:]):
         return content

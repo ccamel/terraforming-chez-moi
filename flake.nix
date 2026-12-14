@@ -51,6 +51,7 @@
               pkgs.python3Packages.pip
               pkgs.python3Packages.virtualenv
               pkgs.pyright
+              pkgs.ruff
               pkgs.shellcheck
               pkgs.deadnix
               pkgs.nixfmt

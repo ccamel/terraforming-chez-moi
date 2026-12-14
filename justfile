@@ -41,6 +41,13 @@ fmt:
 check-fmt:
     @terraform fmt -check -recursive
 
+# Lint, compile, and test Python scripts
+lint-python:
+    @ruff check .github/scripts
+    @ruff format --check .github/scripts
+    @python3 -m compileall .github/scripts
+    @python3 -m unittest discover -s .github/scripts -p test_update_dependencies.py
+
 # Update generated README sections
 update-readme:
     #!/usr/bin/env bash
