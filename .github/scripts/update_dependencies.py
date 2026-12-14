@@ -11,6 +11,7 @@ from pathlib import Path
 
 CRAFT_FILE = Path("craft.variables.tf")
 HOME_ASSISTANT_FILE = Path("home-assistant.variables.tf")
+ZEROCLAW_FILE = Path("zeroclaw.variables.tf")
 ZWAVE_FILE = Path("zwave-js-ui.variables.tf")
 MQTT_FILE = Path("templates/mqtt.compose.yaml.tftpl")
 
@@ -117,6 +118,25 @@ def update_zwave(content, release):
     )
     return update_default(content, "zwave_js_ui_image", image)
 
+def update_zeroclaw(content, release):
+    tag = release["tag_name"]
+    if not tag.startswith("v"):
+        raise ValueError(f"Unexpected ZeroClaw release tag: {tag}")
+    version = tag[1:]
+    prefix = "ghcr.io/ccamel/zeroclaw-runtime:"
+    suffix = "-ubuntu24.04"
+    image = current_default(content, "zeroclaw_image")
+    current_tag = image.removeprefix(prefix).removesuffix(suffix)
+    if not image.startswith(prefix) or not image.endswith(suffix) or not current_tag.startswith("v"):
+        raise ValueError(f"Unexpected ZeroClaw image: {image}")
+    if version_parts(version) <= version_parts(current_tag[1:]):
+        return content
+    image = prefix + tag + suffix
+    subprocess.run(
+        ["docker", "manifest", "inspect", image], check=True, stdout=subprocess.DEVNULL
+    )
+    return update_default(content, "zeroclaw_image", image)
+
 
 def update_home_assistant(content, release):
     version = release["tag_name"]
@@ -141,10 +161,14 @@ def main():
         HOME_ASSISTANT_FILE.read_text(), latest_release("home-assistant/core")
     )
     zwave = update_zwave(ZWAVE_FILE.read_text(), latest_release("zwave-js/zwave-js-ui"))
+    zeroclaw = update_zeroclaw(
+        ZEROCLAW_FILE.read_text(), latest_release("zeroclaw-labs/zeroclaw")
+    )
     mqtt = update_mqtt(MQTT_FILE.read_text(), latest_mosquitto_version())
     CRAFT_FILE.write_text(craft)
     HOME_ASSISTANT_FILE.write_text(home_assistant)
     ZWAVE_FILE.write_text(zwave)
+    ZEROCLAW_FILE.write_text(zeroclaw)
     MQTT_FILE.write_text(mqtt)
 
 

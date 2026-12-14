@@ -9,6 +9,7 @@ from update_dependencies import (
     update_craft,
     update_home_assistant,
     update_mqtt,
+    update_zeroclaw,
     update_zwave,
 )
 
@@ -99,6 +100,21 @@ class UpdateDependenciesTest(unittest.TestCase):
         run.assert_called_once()
         run.reset_mock()
         self.assertEqual(update_zwave(content, {"tag_name": "v11.27.2"}), content)
+        run.assert_not_called()
+
+    @patch("update_dependencies.subprocess.run")
+    def test_zeroclaw_checks_image_and_never_downgrades(self, run):
+        content = (
+            'variable "zeroclaw_image" {\n'
+            '  default = "ghcr.io/ccamel/zeroclaw-runtime:v0.8.5-ubuntu24.04"\n}\n'
+        )
+        self.assertIn(
+            "zeroclaw-runtime:v0.8.6-ubuntu24.04",
+            update_zeroclaw(content, {"tag_name": "v0.8.6"}),
+        )
+        run.assert_called_once()
+        run.reset_mock()
+        self.assertEqual(update_zeroclaw(content, {"tag_name": "v0.8.4"}), content)
         run.assert_not_called()
 
 
