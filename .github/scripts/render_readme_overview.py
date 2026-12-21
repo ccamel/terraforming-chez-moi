@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import ast
@@ -167,7 +166,7 @@ def collect_project_services(
     services: list[ServiceRecord] = []
     for resource_block in module_data.get("resource", []):
         container_projects = resource_block.get("synology_container_project", {})
-        for _, attrs in container_projects.items():
+        for attrs in container_projects.values():
             project_name = stringify(evaluate(attrs["name"], ctx))
             project_networks = attrs.get("networks", {})
             for service_name, service in sorted(attrs.get("services", {}).items()):
@@ -247,7 +246,7 @@ def collect_compose_stack_services(
     services: list[ServiceRecord] = []
 
     for module_block in root_data.get("module", []):
-        for _, attrs in module_block.items():
+        for attrs in module_block.values():
             source = stringify(evaluate(attrs.get("source"), root_ctx))
             if source == "./modules/compose_stack":
                 project_name = stringify(
@@ -299,7 +298,7 @@ def collect_services(
     services.extend(collect_compose_stack_services(root_data, root_ctx))
 
     for module_block in root_data.get("module", []):
-        for _, attrs in module_block.items():
+        for attrs in module_block.values():
             source = stringify(evaluate(attrs.get("source"), root_ctx))
             if (
                 not isinstance(source, str)

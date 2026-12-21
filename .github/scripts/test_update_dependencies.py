@@ -1,8 +1,7 @@
-import unittest
-from unittest.mock import patch
-
 import io
 import json
+import unittest
+from unittest.mock import patch
 
 from update_dependencies import (
     latest_mosquitto_version,

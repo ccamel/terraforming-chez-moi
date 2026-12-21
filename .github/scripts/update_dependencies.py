@@ -8,7 +8,6 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-
 CRAFT_FILE = Path("craft.variables.tf")
 HOME_ASSISTANT_FILE = Path("home-assistant.variables.tf")
 ZEROCLAW_FILE = Path("zeroclaw.variables.tf")
